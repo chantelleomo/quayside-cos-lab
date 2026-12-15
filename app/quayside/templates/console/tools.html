@@ -1,0 +1,24 @@
+{% extends "console/_layout.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+{% if notice %}<div class="card" style="background:#ecfdf5;border-color:#a7f3d0">{{ notice }}</div>{% endif %}
+<div class="grid">
+<div class="card">
+  <h2>Session cookie for Quayside Docs</h2>
+  <p class="muted">What a customer might hand over when a scanner can't complete their login: a signed session cookie that lasts 7 days.</p>
+  <form method="post"><input type="hidden" name="action" value="mint">
+    <select name="user_id">{% for u in users %}<option value="{{ u.id }}">{{ u.email }} ({{ u.role }})</option>{% endfor %}</select>
+    <button type="submit">Create cookie</button></form>
+  {% if cookie %}
+  <table style="margin-top:14px"><tr><th>For</th><td>{{ cookie.email }}</td></tr><tr><th>Host</th><td><code>{{ cookie.host }}</code></td></tr>
+  <tr><th>Cookie name</th><td><code>{{ cookie.name }}</code></td></tr><tr><th>Cookie value</th><td><code>{{ cookie.value }}</code></td></tr></table>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Reset the lab</h2>
+  <p class="muted">Puts users, roles, passwords and data back to the starting state. A scan can change roles or passwords, so reset between runs. Restarting the stack does this too.</p>
+  <form method="post" action="/reset"><label><input type="checkbox" name="clear_traffic" value="1"> Also clear the traffic log</label><br><br>
+    <button type="submit">Reset lab data</button></form>
+</div>
+</div>
+{% endblock %}

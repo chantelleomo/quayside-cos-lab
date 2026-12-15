@@ -1,0 +1,15 @@
+{% extends "portal/_layout.html" %}
+{% block title %}Verification code{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Two-step verification</h1>
+  <p class="muted">Step 3 of 3. Enter the 6-digit code from your authenticator app.</p>
+  <form method="post" action="/login/mfa" id="mfa-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="code">Verification code</label>
+    <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required autofocus>
+    <button type="submit" id="verify">Verify</button>
+  </form>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+</div>
+{% endblock %}

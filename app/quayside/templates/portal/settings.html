@@ -1,0 +1,35 @@
+{% extends "portal/_layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+<div class="card" style="margin-top:14px">
+  <h1>Your profile</h1>
+  <p>{{ current_user.name }} · {{ current_user.email }} · <span class="pill">{{ current_user.role }}</span></p>
+  <form method="post" action="/settings/password" style="max-width:360px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="new_password">New password</label>
+    <input type="password" id="new_password" name="new_password">
+    <button type="submit">Change password</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Team</h2>
+  {% if current_user.role == 'admin' %}
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+    {% for m in team %}
+    <tr><td>{{ m.name }}</td><td>{{ m.email }}</td>
+      <td><form method="post" action="/settings/users/{{ m.id }}/role" class="row" style="gap:8px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="role"><option value="member" {% if m.role=='member' %}selected{% endif %}>member</option>
+          <option value="admin" {% if m.role=='admin' %}selected{% endif %}>admin</option></select>
+        <button type="submit" style="margin-top:0;flex:0">Save</button></form></td><td></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Team management is available to admins. Ask an admin on your team to change roles.</p>
+  <table><tr><th>Name</th><th>Email</th><th>Role</th></tr>
+  {% for m in team %}<tr><td>{{ m.name }}</td><td>{{ m.email }}</td><td>{{ m.role }}</td></tr>{% endfor %}</table>
+  {% endif %}
+</div>
+{% endblock %}

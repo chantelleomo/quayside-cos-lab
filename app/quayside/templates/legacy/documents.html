@@ -1,0 +1,6 @@
+{% extends "legacy/_layout.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="card"><h1>Documents</h1><p class="muted">{{ current_user.tenant_name }}</p>
+<table><tr><th>Title</th></tr>{% for d in rows %}<tr><td><a href="/documents/{{ d.id }}">{{ d.title }}</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

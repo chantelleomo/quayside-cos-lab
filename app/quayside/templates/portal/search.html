@@ -1,0 +1,21 @@
+{% extends "portal/_layout.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Search invoices</h1>
+  <form method="get" action="/search" class="row">
+    <div><label for="q">Customer name</label><input type="search" id="q" name="q" value="{{ q }}"></div>
+    <div style="flex:0"><button type="submit">Search</button></div>
+  </form>
+  {% if q %}
+  <p class="muted" style="margin-top:18px">Showing results for: {{ q|safe }}</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <table>
+    <tr><th>Number</th><th>Customer</th><th>Amount</th><th>Status</th></tr>
+    {% for r in rows %}
+    <tr><td><a href="/invoices/{{ r.id }}">{{ r.number }}</a></td><td>{{ r.customer }}</td><td>{{ r.amount_pence|money }}</td><td>{{ r.status }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No invoices match.</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "console/_layout.html" %}
+{% block title %}Mailbox{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Mailbox</h1>
+  <p class="muted">Emails Quayside Docs "sent". In a real POC these would land in the test user's inbox, where a scanner can't read them.</p>
+  <table><tr><th>Time</th><th>To</th><th>Subject</th><th>Sign-in link</th></tr>
+  {% for m in mails %}<tr><td class="mono">{{ fmt(m.created) }}</td><td class="mono">{{ m.to_email }}</td><td>{{ m.subject }}</td><td><a href="{{ m.link }}" target="_blank" class="mono">{{ m.link }}</a></td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No mail yet. Request a link at Quayside Docs.</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

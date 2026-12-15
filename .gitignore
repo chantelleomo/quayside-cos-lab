@@ -1,0 +1,13 @@
+# Local secrets and logs: never commit these.
+gateway/evo-manifest.yml
+gateway-debug.log
+*.log
+
+# Machine-specific root CAs (for example a corporate Zscaler certificate).
+app/certs/*.crt
+app/certs/*.pem
+
+# OS and Python leftovers.
+.DS_Store
+__pycache__/
+*.pyc

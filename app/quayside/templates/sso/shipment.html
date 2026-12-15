@@ -1,0 +1,15 @@
+{% extends "sso/_layout.html" %}
+{% block title %}{{ s.ref }}{% endblock %}
+{% block content %}
+<div class="card">
+  <p><a href="/shipments">&larr; All shipments</a></p>
+  <h1>{{ s.ref }}</h1>
+  <table>
+    <tr><th>Route</th><td>{{ s.origin }} → {{ s.destination }}</td></tr>
+    <tr><th>Container</th><td>{{ s.container }}</td></tr>
+    <tr><th>Status</th><td>{{ s.status }}</td></tr>
+    <tr><th>ETA</th><td>{{ s.eta }}</td></tr>
+    <tr><th>Declared value</th><td>{{ s.value_pence|money }}</td></tr>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "idp/_layout.html" %}
+{% block title %}Quayside ID{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Quayside ID</h1>
+  <p class="muted">Single sign-on for Quayside applications.</p>
+  {% if current_user %}<p>You're signed in as <strong>{{ current_user.email }}</strong>.</p>
+  {% else %}<p>You're not signed in. Open an application such as Quayside Shipments to sign in.</p>{% endif %}
+</div>
+{% endblock %}

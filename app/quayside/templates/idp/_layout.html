@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block who %}{% if current_user %}Signed in as {{ current_user.email }} · <a href="/logout">Sign out</a>{% endif %}{% endblock %}

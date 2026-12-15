@@ -1,0 +1,27 @@
+{% extends "console/_layout.html" %}
+{% block title %}Traffic{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Traffic the apps received</h1>
+  <p class="muted">Last {{ minutes }} minutes · refreshes every 15 seconds · <a href="?minutes=30">30 min</a> · <a href="?minutes=120">2 h</a> · <a href="?minutes=720">12 h</a>.
+  Requests the WAF blocked never reach the apps, so they show on the WAF log tab instead.</p>
+  <div class="callout">If a host shows lots of requests but almost none signed in, the scan ran unauthenticated there.</div>
+  <table><tr><th>Host</th><th>Requests</th><th>Signed in</th><th>As which users</th><th>With WAF header</th><th>Status codes</th></tr>
+  {% for host, s in summary %}
+  {% set pct = (100 * s.auth / s.total)|round|int if s.total else 0 %}
+  <tr><td><strong>{{ labels.get(host, host) }}</strong><br><span class="muted mono">{{ host }}</span></td><td>{{ s.total }}</td>
+    <td><span class="pill {{ 'ok' if pct >= 50 else ('warn' if pct > 0 else 'bad') }}">{{ s.auth }} ({{ pct }}%)</span></td>
+    <td class="mono">{% for u, n in s.users.most_common() %}{{ u }} ({{ n }})<br>{% else %}–{% endfor %}</td>
+    <td>{{ s.bypass }}</td><td class="mono">{% for k, n in s.status|dictsort %}{{ k }}: {{ n }}<br>{% endfor %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No traffic yet.</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Most recent requests</h2>
+  <table><tr><th>Time</th><th>Host</th><th>Request</th><th>Status</th><th>User</th><th>Auth</th><th>Header</th><th>From</th></tr>
+  {% for r in recent %}<tr><td class="mono">{{ fmt(r.ts) }}</td><td class="mono">{{ r.host }}</td><td class="mono">{{ r.method }} {{ r.path }}</td>
+    <td>{{ r.status }}</td><td class="mono">{{ r.user_email or '–' }}</td><td>{{ r.auth_kind }}</td><td>{{ 'yes' if r.bypass_header else '' }}</td><td class="mono">{{ r.client_ip }}</td></tr>
+  {% endfor %}</table>
+</div>
+{% endblock %}

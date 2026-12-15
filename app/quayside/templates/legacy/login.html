@@ -1,0 +1,18 @@
+{% extends "legacy/_layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Sign in to Quayside Docs</h1>
+  {% if sent %}
+  <div class="notice">If that address has an account, we've emailed it a sign-in link. The link works once and expires in 15 minutes.</div>
+  {% else %}
+  <p class="muted">No passwords here. We'll email you a one-time sign-in link.</p>
+  <form method="post" action="/login" id="magic-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Work email</label>
+    <input type="email" id="email" name="email" required autofocus>
+    <button type="submit" id="send-link">Email me a link</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block nav %}{% if current_user %}<a href="/documents">Documents</a>{% endif %}{% endblock %}
+{% block who %}{% if current_user %}{{ current_user.name }} · {{ current_user.tenant_name }} · <a href="/logout">Sign out</a>{% endif %}{% endblock %}

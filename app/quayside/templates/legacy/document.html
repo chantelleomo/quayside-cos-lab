@@ -1,0 +1,5 @@
+{% extends "legacy/_layout.html" %}
+{% block title %}{{ d.title }}{% endblock %}
+{% block content %}
+<div class="card"><p><a href="/documents">&larr; Documents</a></p><h1>{{ d.title }}</h1><p>{{ d.body }}</p></div>
+{% endblock %}

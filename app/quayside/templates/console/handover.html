@@ -1,0 +1,38 @@
+{% extends "console/_layout.html" %}
+{% block title %}Handover{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>What the customer sent you</h1>
+  <p class="muted">Treat this page like the handover email from a POC customer: the apps, the test accounts and what their security team said about the firewall. Working out how that maps to a COS target is the exercise.</p>
+  <div class="callout">This console runs on your laptop only. Don't add <code>localhost:9000</code> to any COS scope.</div>
+</div>
+<div class="card">
+  <h2>Applications</h2>
+  <table><tr><th>App</th><th>URL</th><th>How sign-in works</th><th>Notes</th></tr>
+  {% for a in apps %}<tr><td><strong>{{ a.name }}</strong></td><td><a href="{{ a.url }}" target="_blank">{{ a.url }}</a></td><td>{{ a.login }}</td><td class="muted">{{ a.notes }}</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Test accounts</h2>
+  <p class="muted">The same accounts work in every app. Two companies (tenants), each with an admin and a regular member. Codes refresh every 30 seconds (<span id="remaining">–</span>s left).</p>
+  <table><tr><th>Email</th><th>Password</th><th>Role</th><th>Company</th><th>TOTP secret</th><th>Current code</th></tr>
+  {% for u in users %}<tr><td><code>{{ u.email }}</code></td><td><code>{{ u.password }}</code></td><td>{{ u.role }}</td><td>{{ u.tenant }}</td>
+    <td><code>{{ u.secret }}</code></td><td class="code" data-email="{{ u.email }}">······</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>From the customer's security team</h2>
+  <p>"Everything sits behind our WAF (ModSecurity with the OWASP Core Rule Set, blocking mode). We won't turn it off, but we can let your scanner through in one of two ways:</p>
+  <ul>
+    <li>send this header on every request: <code>{{ waf.header }}: {{ waf.secret or '(not configured)' }}</code></li>
+    <li>or tell us the IP addresses your traffic comes from and we'll allowlist them{% if waf.allow_ips %} (currently allowed: <code>{{ waf.allow_ips }}</code>){% endif %}."</li>
+  </ul>
+  <p class="muted">"None of these apps are on the internet. They're only reachable inside our network."</p>
+</div>
+<script>
+async function tick(){ try { const r = await fetch('/api/codes'); const d = await r.json();
+  document.getElementById('remaining').textContent = d.remaining;
+  document.querySelectorAll('[data-email]').forEach(td => td.textContent = d.codes[td.dataset.email]); } catch(e){} }
+tick(); setInterval(tick, 3000);
+</script>
+{% endblock %}

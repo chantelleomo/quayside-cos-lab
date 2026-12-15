@@ -1,0 +1,16 @@
+{% extends "portal/_layout.html" %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block content %}
+<div class="card">
+  <p><a href="/dashboard">&larr; All invoices</a></p>
+  <h1>Invoice {{ invoice.number }}</h1>
+  <p class="muted">Issued by {{ invoice.tenant_name }}</p>
+  <table>
+    <tr><th>Customer</th><td>{{ invoice.customer }}</td></tr>
+    <tr><th>Amount</th><td>{{ invoice.amount_pence|money }}</td></tr>
+    <tr><th>Status</th><td><span class="pill">{{ invoice.status }}</span></td></tr>
+    <tr><th>Due</th><td>{{ invoice.due_date }}</td></tr>
+    <tr><th>Internal notes</th><td>{{ invoice.notes }}</td></tr>
+  </table>
+</div>
+{% endblock %}

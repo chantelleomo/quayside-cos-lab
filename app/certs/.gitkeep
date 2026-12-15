@@ -1,0 +1,2 @@
+# Keeps this folder in git. Put extra root CA certificates (*.crt) here if your
+# network inspects HTTPS; they are added to the image at build time and are not committed.

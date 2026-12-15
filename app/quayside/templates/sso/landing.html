@@ -1,0 +1,10 @@
+{% extends "sso/_layout.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="card narrow" style="text-align:center">
+  <h1>Quayside Shipments</h1>
+  <p class="muted">Track containers across every Quayside lane.</p>
+  <a class="btn" href="/login" id="sso-login">Sign in with Quayside ID</a>
+  <p class="muted" style="margin-top:22px;font-size:13px">Your organisation uses single sign-on. There is no separate password for this app.</p>
+</div>
+{% endblock %}

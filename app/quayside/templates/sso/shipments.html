@@ -1,0 +1,15 @@
+{% extends "sso/_layout.html" %}
+{% block title %}Shipments{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Shipments</h1>
+  <p class="muted">{{ current_user.tenant_name }} · <a href="/api/shipments/export?tenant_id={{ current_user.tenant_id }}">Export as JSON</a></p>
+  <table>
+    <tr><th>Reference</th><th>Route</th><th>Container</th><th>Status</th><th>ETA</th></tr>
+    {% for s in rows %}
+    <tr><td><a href="/shipments/{{ s.id }}">{{ s.ref }}</a></td><td>{{ s.origin }} → {{ s.destination }}</td><td>{{ s.container }}</td>
+        <td><span class="pill">{{ s.status }}</span></td><td>{{ s.eta }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

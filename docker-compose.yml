@@ -1,0 +1,92 @@
+name: quayside
+
+x-app-env: &app-env
+  BASE_DOMAIN: ${BASE_DOMAIN:-quayside.test}
+  LAB_SECRET: ${LAB_SECRET:-change-me-quayside-lab-2f9c41d8}
+  WAF_BYPASS_HEADER: ${WAF_BYPASS_HEADER:-X-Quayside-Scan}
+  ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-300}
+  REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-3600}
+  QUAYSIDE_DB: /data/quayside.db
+
+services:
+  # All six Quayside apps, routed by hostname. Only reachable through the WAF.
+  quayside:
+    build: ./app
+    image: quayside-lab-app:1
+    environment:
+      <<: *app-env
+      RESET_ON_START: "1"
+    volumes:
+      - appdata:/data
+    networks: [lab]
+    restart: unless-stopped
+
+  # ModSecurity + OWASP CRS in front of every hostname.
+  waf:
+    build: ./waf
+    image: quayside-lab-waf:1
+    depends_on: [quayside]
+    environment:
+      BACKEND: http://quayside:8000
+      PORT: "80"
+      SSL_PORT: "443"
+      SERVER_NAME: "_"
+      MODSEC_RULE_ENGINE: ${WAF_ENGINE:-On}
+      BLOCKING_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS PATCH PUT DELETE"
+      MODSEC_AUDIT_LOG: /var/log/lab/modsec_audit.log
+      MODSEC_AUDIT_LOG_FORMAT: JSON
+      MODSEC_RESP_BODY_ACCESS: "off"
+      WAF_BYPASS_HEADER: ${WAF_BYPASS_HEADER:-X-Quayside-Scan}
+      WAF_BYPASS_SECRET: ${WAF_BYPASS_SECRET:-}
+      WAF_ALLOW_IPS: ${WAF_ALLOW_IPS:-}
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-80}:80"
+      - "127.0.0.1:${HTTPS_PORT:-443}:443"
+    volumes:
+      - waflogs:/var/log/lab
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+        # A gateway container on this network resolves the lab hostnames here.
+        aliases:
+          - portal.${BASE_DOMAIN:-quayside.test}
+          - sso.${BASE_DOMAIN:-quayside.test}
+          - id.${BASE_DOMAIN:-quayside.test}
+          - app.${BASE_DOMAIN:-quayside.test}
+          - api.${BASE_DOMAIN:-quayside.test}
+          - legacy.${BASE_DOMAIN:-quayside.test}
+    restart: unless-stopped
+
+  # Lab console on http://localhost:9000 (your laptop only, not behind the WAF).
+  console:
+    image: quayside-lab-app:1
+    depends_on: [quayside]
+    command: ["gunicorn", "--bind", "0.0.0.0:9000", "--workers", "1", "--threads", "8", "quayside.console:app"]
+    environment:
+      <<: *app-env
+      WAF_ENGINE: ${WAF_ENGINE:-On}
+      WAF_BYPASS_SECRET: ${WAF_BYPASS_SECRET:-}
+      WAF_ALLOW_IPS: ${WAF_ALLOW_IPS:-}
+      WAF_AUDIT_LOG: /waflogs/modsec_audit.log
+    volumes:
+      - appdata:/data
+      - waflogs:/waflogs:ro
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-9000}:9000"
+    networks: [lab]
+    restart: unless-stopped
+
+networks:
+  lab:
+    name: quayside-lab
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  appdata:
+  waflogs:

@@ -1,0 +1,36 @@
+# Runs the COS Customer Gateway as a container on the lab's Docker network.
+#
+# 1. In Evo: Settings > Customer Gateway > Add gateway. Copy the token.
+# 2. The image and command below come from the gateway's "Run in Container" >
+#    DOCKER-COMPOSE tab in Evo. Keep the networks block: it's what lets the
+#    gateway resolve portal.quayside.test and the rest.
+# 3. From the lab folder:
+#      export SNYK_GATEWAY_TOKEN=<token from Evo>
+#      docker compose -f gateway/docker-compose.gateway.yml up -d
+#
+# The gateway gets a fixed address, 172.30.0.50, so you can practise the
+# "allowlist the scanner's IP" option: set WAF_ALLOW_IPS=172.30.0.50 in .env.
+services:
+  cos-gateway:
+    image: snyk/snyk:linux
+    # The image has no Apple Silicon build, so run the Intel build (emulated on M-series Macs).
+    platform: linux/amd64
+    command: ["snyk", "cos", "gateway", "run"]
+    environment:
+      SNYK_GATEWAY_TOKEN: ${SNYK_GATEWAY_TOKEN:?Set SNYK_GATEWAY_TOKEN to the token Evo showed you}
+      # Your region's API, without /rest. US-01: https://api.snyk.io  EU-01: https://api.eu.snyk.io
+      SNYK_API: ${SNYK_API:-https://api.snyk.io}
+      # Trust the extra root CAs in app/certs/ (for networks that inspect HTTPS, such as Zscaler).
+      # Without this the gateway can't verify Snyk's certificate and never connects.
+      SSL_CERT_DIR: /etc/ssl/certs:/lab-certs
+      NODE_EXTRA_CA_CERTS: /lab-certs/zscaler-root-ca.crt
+    volumes:
+      - ../app/certs:/lab-certs:ro
+    restart: unless-stopped
+    networks:
+      quayside-lab:
+        ipv4_address: 172.30.0.50
+
+networks:
+  quayside-lab:
+    external: true
